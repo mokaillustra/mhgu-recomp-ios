@@ -39,7 +39,7 @@ RT_SRC   := $(wildcard runtime/*.c) $(wildcard runtime/hle/*.c) $(wildcard runti
 CHAT_WS_SRC := $(if $(filter windows,$(PLATFORM)),runtime/chat/chat_ws_win.cpp,$(if $(filter android,$(PLATFORM)),runtime/chat/chat_ws_android.cpp,$(if $(filter darwin,$(PLATFORM)),runtime/chat/chat_ws_apple.cpp,runtime/chat/chat_ws_none.cpp)))
 RT_CPP_SRC := runtime/launcher.cpp runtime/overlay.cpp runtime/settings_panel.cpp runtime/touch.cpp runtime/perfstats.cpp runtime/chat_port.cpp \
               runtime/chat/chat.cpp runtime/chat/chat_crypto.cpp runtime/chat/chat_json.cpp runtime/chat/chat_text.cpp \
-              runtime/chat/chat_overlay.cpp $(CHAT_WS_SRC)
+              runtime/chat/chat_overlay.cpp runtime/hunt_overlay.cpp runtime/weapon_tree_ui.cpp runtime/weapon_tree_panel.cpp $(CHAT_WS_SRC)
 RT_CPP_OBJ := $(patsubst runtime/%.cpp,$(O)/rt/%.o,$(RT_CPP_SRC))
 # (simd_int.c / neon.c, helpers of the recompiled code, live in the executable: the game code library imports them,
 # and runtime/interp.c uses them too)
@@ -398,6 +398,7 @@ $(O)/rt/%.o: runtime/%.cpp $(RT_HDRS)
 	$(CXX) -std=gnu++17 $(IMGUIFLAGS) $(RTFLAGS) $(if $(and $(filter runtime/overlay.cpp,$<),$(filter 1,$(NULL_GPU))),-DMHGU_NULL_BACKEND) -c $< -o $@
 
 $(O)/rt/platform/darwin.o: RTFLAGS += -x objective-c
+$(O)/rt/platform/darwin.o: $(wildcard runtime/platform/*.inc)
 
 $(O)/rt/chat/chat_ws_apple.o: runtime/chat/chat_ws_apple.cpp $(RT_HDRS)
 	@mkdir -p $(dir $@)
